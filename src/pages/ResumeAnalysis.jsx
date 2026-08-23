@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { 
   Sparkles, CheckCircle2, AlertTriangle, Briefcase, ArrowRight, 
   Upload, Tag, ListChecks, ChevronRight, Zap, Target, TrendingUp,
-  Award, ShieldAlert, Cpu
+  Award, ShieldAlert, Cpu, AlertCircle, FileText
 } from 'lucide-react';
 import { useResume } from '../context/ResumeContext';
 import ScoreGauge from '../components/ScoreGauge';
@@ -11,7 +11,7 @@ import WeakWordsTable from '../components/WeakWordsTable';
 
 export default function ResumeAnalysis() {
   const navigate = useNavigate();
-  const { analysisResult, uploadedFile, completedTasks, toggleTask } = useResume();
+  const { analysisResult, uploadedFile, completedTasks, toggleTask, loadPreset } = useResume();
 
   if (!analysisResult) {
     return (
@@ -24,6 +24,91 @@ export default function ResumeAnalysis() {
             <span>Upload Resume</span>
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  // Handle case where uploaded file is an image or unparseable/empty text
+  if (analysisResult.insufficientText) {
+    return (
+      <div className="page-wrapper container">
+        <div className="insufficient-text-card glass-card text-center">
+          <div className="warning-big-icon">
+            <AlertCircle size={44} className="text-amber" />
+          </div>
+          <h2 className="text-white text-2xl font-bold mb-2">Insufficient Text Detected in Document</h2>
+          <p className="insufficient-sub text-secondary mb-4">
+            We could not extract readable text layers from <strong>"{uploadedFile?.name || 'Uploaded File'}"</strong>.
+            This usually happens if the PDF is a scanned flattened image without OCR, password-protected, or blank.
+          </p>
+
+          <div className="insufficient-tips glass-card mb-4 text-left">
+            <h4 className="text-white font-semibold text-sm mb-2 flex items-center gap-2">
+              <Sparkles size={15} className="text-indigo" />
+              How to fix this for ATS screening:
+            </h4>
+            <ul className="text-secondary text-sm space-y-1.5 list-disc pl-5">
+              <li>Export your resume directly from Microsoft Word, Google Docs, or Canva as standard <strong>Text-based PDF</strong>.</li>
+              <li>Avoid taking a screenshot or photo of your printed resume.</li>
+              <li>Or test the analyzer instantly using one of our sample profiles below.</li>
+            </ul>
+          </div>
+
+          <div className="insufficient-actions-row">
+            <Link to="/upload" className="btn btn-primary">
+              <Upload size={16} />
+              <span>Upload New PDF / DOCX</span>
+            </Link>
+            <button 
+              type="button" 
+              className="btn btn-secondary"
+              onClick={() => {
+                loadPreset('frontend-dev');
+              }}
+            >
+              <Sparkles size={16} />
+              <span>Load Frontend Sample Demo</span>
+            </button>
+          </div>
+        </div>
+
+        <style>{`
+          .insufficient-text-card {
+            max-width: 680px;
+            margin: 2rem auto;
+            padding: 3rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+          }
+          .warning-big-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: var(--radius-full);
+            background: rgba(245, 158, 11, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+          }
+          .insufficient-sub {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            max-width: 540px;
+          }
+          .insufficient-tips {
+            padding: 1.25rem 1.5rem;
+            background: rgba(15, 23, 42, 0.6);
+            width: 100%;
+          }
+          .insufficient-actions-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+          }
+        `}</style>
       </div>
     );
   }

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { PRESET_RESUMES } from '../data/mockData';
 import { analyzeResume } from '../services/resumeAnalyzer';
+import { extractTextFromFile } from '../utils/pdfParser';
 
 const ResumeContext = createContext(null);
 
@@ -100,9 +101,9 @@ export function ResumeProvider({ children }) {
   };
 
   /**
-   * Analyze custom uploaded resume
+   * Analyze custom uploaded resume by extracting its real text content
    */
-  const processUploadedResume = async (file, customDetails = null) => {
+  const processUploadedResume = async (file, customText = null) => {
     setIsAnalyzing(true);
     setUploadedFile({
       name: file.name,
@@ -111,11 +112,29 @@ export function ResumeProvider({ children }) {
       lastModified: file.lastModified
     });
 
-    // Simulate multi-step AI analysis pipeline delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    // Multi-step AI analysis simulation delay (800ms)
+    await new Promise(resolve => setTimeout(resolve, 800));
 
-    // Generate synthesized analysis based on filename or text details
-    const analyzed = analyzeResume(customDetails || file.name);
+    let textToAnalyze = customText;
+    if (!textToAnalyze && file instanceof File) {
+      textToAnalyze = await extractTextFromFile(file);
+    }
+
+    // If text was extracted or passed, analyze the real text; otherwise fallback to structured preset
+    const analyzed = analyzeResume(textToAnalyze && textToAnalyze.trim().length > 0 ? textToAnalyze : file.name);
+    
+    // If analyzed successfully, set active resume representation
+    if (analyzed && !analyzed.insufficientText) {
+      setActiveResume({
+        id: `custom-${Date.now()}`,
+        role: analyzed.detectedRole,
+        name: analyzed.candidateName,
+        title: analyzed.candidateTitle,
+        skills: analyzed.existingSkills,
+        summary: analyzed.summary
+      });
+    }
+
     setAnalysisResult(analyzed);
     setIsAnalyzing(false);
     return analyzed;

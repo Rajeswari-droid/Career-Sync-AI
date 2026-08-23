@@ -1,5 +1,5 @@
-import { MOCK_JOBS } from '../data/mockJobs';
-import { rankJobsForCandidate } from './jobMatcher';
+import { MOCK_JOBS } from '../data/mockJobs.js';
+import { rankJobsForCandidate } from './jobMatcher.js';
 
 /**
  * Service layer to fetch and filter jobs dynamically matched to candidate's skills.
